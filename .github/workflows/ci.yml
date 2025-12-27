@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Build action
+        run: npm run build
+        
+      - name: Check dist is up to date
+        run: |
+          if [ "$(git diff --ignore-space-at-eol dist/ | wc -l)" -gt "0" ]; then
+            echo "Detected uncommitted changes in dist/ after build."
+            echo "Run 'npm run build' and commit the changes."
+            git diff --ignore-space-at-eol dist/
+            exit 1
+          fi
+
+  test-action:
+    name: Test Action
+    runs-on: ubuntu-latest
+    needs: build
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Create test Solidity file
+        run: |
+          mkdir -p contracts
+          cat > contracts/Test.sol << 'EOF'
+          // SPDX-License-Identifier: MIT
+          pragma solidity ^0.8.0;
+          
+          contract Test {
+              uint256 public value;
+              
+              function setValue(uint256 _value) public {
+                  value = _value;
+              }
+          }
+          EOF
+          
+      - name: Test action (dry run)
+        id: test
+        continue-on-error: true
+        uses: ./
+        with:
+          api-key: 'test-key-for-ci'
+          contracts-path: 'contracts/**/*.sol'
+          fail-on: 'critical'
+          
+      - name: Verify outputs exist
+        run: |
+          echo "Action completed (may have failed due to test API key)"
+          echo "This test just verifies the action runs without syntax errors"

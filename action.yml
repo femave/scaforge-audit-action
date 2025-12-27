@@ -1,0 +1,44 @@
+name: 'SCaForge Smart Contract Audit'
+description: 'Run AI-powered security audits on Solidity smart contracts using SCaForge'
+author: 'SCaForge'
+
+branding:
+  icon: 'shield'
+  color: 'purple'
+
+inputs:
+  api-key:
+    description: 'Your SCaForge API key (get one at https://scaforge.io/settings/api-keys)'
+    required: true
+  contracts-path:
+    description: 'Glob pattern for Solidity contract files to audit'
+    required: false
+    default: 'contracts/**/*.sol'
+  fail-on:
+    description: 'Fail the workflow if findings at this severity or above are found (critical, high, medium, low)'
+    required: false
+    default: 'high'
+  api-url:
+    description: 'SCaForge API URL (use for self-hosted instances)'
+    required: false
+    default: 'https://api.scaforge.io'
+
+outputs:
+  risk-score:
+    description: 'Overall risk score from 0-100'
+  total-findings:
+    description: 'Total number of findings across all contracts'
+  critical-count:
+    description: 'Number of critical severity findings'
+  high-count:
+    description: 'Number of high severity findings'
+  medium-count:
+    description: 'Number of medium severity findings'
+  low-count:
+    description: 'Number of low severity findings'
+  report-json:
+    description: 'Full audit report in JSON format'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

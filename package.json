@@ -1,0 +1,44 @@
+{
+  "name": "scaforge-audit-action",
+  "version": "1.0.0",
+  "description": "GitHub Action for SCaForge smart contract security audits",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "ncc build src/index.js -o dist --license licenses.txt",
+    "test": "node --test src/*.test.js",
+    "lint": "eslint src/",
+    "prepare": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/femave/scaforge-audit-action.git"
+  },
+  "keywords": [
+    "github-action",
+    "smart-contracts",
+    "security",
+    "solidity",
+    "audit",
+    "ethereum",
+    "blockchain",
+    "web3"
+  ],
+  "author": "SCaForge",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/femave/scaforge-audit-action/issues"
+  },
+  "homepage": "https://github.com/femave/scaforge-audit-action#readme",
+  "dependencies": {
+    "@actions/core": "^1.10.1",
+    "@actions/github": "^6.0.0",
+    "glob": "^10.3.10"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "^0.38.1",
+    "eslint": "^8.56.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
